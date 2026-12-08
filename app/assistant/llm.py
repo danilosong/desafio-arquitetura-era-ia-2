@@ -8,6 +8,8 @@ _client = httpx.Client(
     base_url=config.PROVIDER_BASE_URL,
     headers={"Authorization": f"Bearer {config.PROVIDER_API_KEY}"},
     timeout=20.0,
+    # Conexão ociosa expira antes do keep-alive do servidor (5 s): sem reaproveitar conexão morta.
+    limits=httpx.Limits(keepalive_expiry=2.0),
 )
 
 

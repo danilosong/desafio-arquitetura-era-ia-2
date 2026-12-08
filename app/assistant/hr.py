@@ -6,7 +6,11 @@ import httpx
 
 from . import config
 
-_client = httpx.Client(base_url=config.HR_BASE_URL, timeout=5.0)
+# Os serviços internos (uvicorn) fecham conexões ociosas após 5 s. Expirar antes evita
+# reaproveitar uma conexão já fechada pelo servidor ("Connection reset by peer").
+KEEPALIVE = httpx.Limits(keepalive_expiry=2.0)
+
+_client = httpx.Client(base_url=config.HR_BASE_URL, timeout=5.0, limits=KEEPALIVE)
 
 PERSONAL = re.compile(r"\b(eu|meu|minha|meus|minhas)\b", re.IGNORECASE)
 
@@ -16,7 +20,12 @@ def is_personal(question: str) -> bool:
 
 
 def get_employee(tenant_id: str, employee_id: str) -> dict | None:
-    response = _client.get(f"/tenants/{tenant_id}/employees/{employee_id}")
+    path = f"/tenants/{tenant_id}/employees/{employee_id}"
+    try:
+        response = _client.get(path)
+    except (httpx.ReadError, httpx.RemoteProtocolError):
+        # GET é idempotente: uma nova tentativa numa conexão nova é segura.
+        response = _client.get(path)
     if response.status_code == 404:
         return None
     response.raise_for_status()
