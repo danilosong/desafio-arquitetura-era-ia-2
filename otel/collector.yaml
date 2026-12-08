@@ -1,0 +1,50 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 25
+  transform/redact_pii:
+    error_mode: ignore
+    trace_statements:
+      - context: resource
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF-REDIGIDO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[áa]rio|salary)(\\W{0,8})R\\$\\s?[\\d.]+,[\\d]{2}", "$${1}$${2}[SALARIO-REDIGIDO]")'
+          - 'delete_matching_keys(attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+      - context: span
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF-REDIGIDO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[áa]rio|salary)(\\W{0,8})R\\$\\s?[\\d.]+,[\\d]{2}", "$${1}$${2}[SALARIO-REDIGIDO]")'
+          - 'delete_matching_keys(attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+          - 'replace_pattern(name, "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF-REDIGIDO]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF-REDIGIDO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal[áa]rio|salary)(\\W{0,8})R\\$\\s?[\\d.]+,[\\d]{2}", "$${1}$${2}[SALARIO-REDIGIDO]")'
+          - 'delete_matching_keys(attributes, "(?i).*(cpf|salary|sal[aá]rio).*")'
+  batch:
+
+exporters:
+  otlp:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/redact_pii, batch]
+      exporters: [otlp]
