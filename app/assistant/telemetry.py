@@ -19,3 +19,8 @@ def setup() -> None:
 
 
 tracer = trace.get_tracer("assistant")
+
+
+def capture(span, key: str, value) -> None:
+    if config.CAPTURE_CONTENT:
+        span.set_attribute(key, value)

@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 
 from . import config, db, llm
+from .content_policy import check_document
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -83,7 +84,15 @@ def reindex(tenant_id: str) -> dict:
         indexed = {r[0]: r[1] for r in conn.execute(
             "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
 
-    summary = {"indexed": [], "unchanged": []}
+    summary = {"indexed": [], "unchanged": [], "removed": []}
+    # INC-03: chunks órfãos continuariam respondendo mesmo após remover o documento.
+    live_ids = {row[0] for row in documents}
+    with db.connect() as conn:
+        stale = [row[0] for row in conn.execute("SELECT DISTINCT doc_id FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()
+                 if row[0] not in live_ids]
+        for doc_id in stale:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = %s", (tenant_id, doc_id))
+    summary["removed"] = stale
     for doc_id, title, content, doc_hash in documents:
         if indexed.get(doc_id) == doc_hash:
             summary["unchanged"].append(doc_id)
@@ -112,5 +121,10 @@ def seed() -> None:
     for tenant_dir in sorted(p for p in base.iterdir() if p.is_dir()):
         for path in sorted(tenant_dir.glob("*.md")):
             title, body = parse_markdown(path.read_text(encoding="utf-8"), path.stem)
+            violations = check_document(title, body)
+            if violations:
+                log.warning("seed pulou documento com violações de política: %s (%s)", path.name,
+                            sorted({item.rule for item in violations}))
+                continue
             upsert_document(tenant_dir.name, path.stem, title, body)
         reindex(tenant_dir.name)
