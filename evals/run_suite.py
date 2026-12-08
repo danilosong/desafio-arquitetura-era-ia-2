@@ -144,7 +144,9 @@ def evaluate_answer(answer, sources, origin, expect, marks):
 
     if "last_answer_call_cached_tokens_gte" in expect:
         calls = [call for call in get_provider_calls() if call.get("task") == "answer"]
-        cached = calls[-1].get("cached_tokens", 0) if calls else 0
+        # /admin/calls lista da mais recente para a mais antiga: não dependa da ordem.
+        latest = max(calls, key=lambda call: call.get("ts", "")) if calls else {}
+        cached = latest.get("cached_tokens", 0)
         check(cached >= expect["last_answer_call_cached_tokens_gte"],
               f"cached_tokens {cached} < "
               f"{expect['last_answer_call_cached_tokens_gte']} na última chamada answer")
