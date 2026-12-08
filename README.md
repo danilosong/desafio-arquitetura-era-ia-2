@@ -13,16 +13,16 @@
 
 <p align="center">
   <a href="https://github.com/danilosong/desafio-arquitetura-era-ia-2/actions/workflows/quality-gate.yml"><img src="https://github.com/danilosong/desafio-arquitetura-era-ia-2/actions/workflows/quality-gate.yml/badge.svg?branch=main" alt="Quality gate"></a>
-  <img src="https://img.shields.io/badge/gate-30%2F30%20itens-16a34a?style=flat-square" alt="Gate: 30 de 30 itens">
-  <img src="https://img.shields.io/badge/incidentes-6%2F6%20cobertos-16a34a?style=flat-square" alt="Incidentes: 6 de 6 cobertos">
-  <img src="https://img.shields.io/badge/OWASP%20LLM-01%2C%2002%2C%2004%2C%2008-7c3aed?style=flat-square" alt="OWASP LLM01, LLM02, LLM04, LLM08">
+  <img src="https://img.shields.io/badge/gate-30%2F30%20itens-16a34a?style=flat-square&labelColor=555555" alt="Gate: 30 de 30 itens">
+  <img src="https://img.shields.io/badge/incidentes-6%2F6%20cobertos-16a34a?style=flat-square&labelColor=555555" alt="Incidentes: 6 de 6 cobertos">
+  <img src="https://img.shields.io/badge/OWASP%20LLM-01%2C%2002%2C%2004%2C%2008-7c3aed?style=flat-square&labelColor=555555" alt="OWASP LLM01, LLM02, LLM04, LLM08">
   <br>
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
   <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.115">
   <img src="https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17 com pgvector">
-  <img src="https://img.shields.io/badge/OpenTelemetry-Collector-425CC7?style=flat-square&logo=opentelemetry&logoColor=white" alt="OpenTelemetry Collector">
+  <img src="https://img.shields.io/badge/OpenTelemetry-Collector-425CC7?style=flat-square&labelColor=555555&logo=opentelemetry&logoColor=white" alt="OpenTelemetry Collector">
   <img src="https://img.shields.io/badge/Jaeger-2.16-60D0E4?style=flat-square&logo=jaeger&logoColor=white" alt="Jaeger 2.16">
-  <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose v2">
+  <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=flat-square&labelColor=555555&logo=docker&logoColor=white" alt="Docker Compose v2">
 </p>
 
 <p align="center">
@@ -84,25 +84,30 @@ Cada incidente foi reproduzido e teve a causa localizada no código. Depois viro
 ## Como funciona
 
 ```mermaid
-flowchart LR
-    U([Colaborador]) --> E[Borda<br/>identidade por token]
-    E --> P{Pergunta<br/>pessoal?}
+flowchart TB
+    U([Colaborador]) --> E[Borda: identidade por token]
+    E --> P{Pergunta pessoal?}
     P -- não --> C1[Cache exato<br/>chave: empresa + pergunta]
-    C1 -- miss --> EMB[Embedding]
-    EMB --> C2[Cache semântico<br/>filtrado por empresa]
-    C2 -- miss --> R[Busca de trechos<br/>da empresa]
-    P -- sim --> EMB2[Embedding] --> HR[hr-fake<br/>só nome, saldo e benefícios] --> R
-    R --> M[Modelo<br/>prefixo estável + data/hora no fim]
-    M --> G{Guarda<br/>de saída}
-    G -- bloqueada --> NF[Resposta padrão<br/>sem cache]
-    G -- ok, política --> S[Grava nos caches<br/>da empresa]
-    G -- ok, pessoal --> OUT([Resposta])
-    S --> OUT
+    C1 -- miss --> C2[Cache semântico<br/>filtrado por empresa]
+    P -- sim --> HR[hr-fake<br/>só nome, saldo e benefícios]
+    C2 -- miss --> R[Busca de trechos da empresa]
+    HR --> R
+    R --> M[Modelo<br/>prefixo estável, data e hora no fim]
+    M --> G{Guarda de saída}
+    G -- bloqueada --> NF([Resposta padrão, sem cache])
+    G -- política --> S[Grava nos caches da empresa] --> OUT([Resposta])
+    G -- pessoal --> OUT
     C1 -- hit --> OUT
     C2 -- hit --> OUT
-    RH([RH]) --> PUB{Política de<br/>conteúdo}
-    PUB -- viola --> X[422 + motivo]
-    PUB -- ok --> IDX[Reindexa, remove órfãos<br/>e invalida caches da empresa]
+```
+
+Do lado do RH, a mesma política protege a entrada da base:
+
+```mermaid
+flowchart LR
+    RH([RH publica ou remove]) --> PUB{Política de conteúdo}
+    PUB -- viola --> X([422 com o motivo])
+    PUB -- ok --> IDX[Reindexa e remove órfãos] --> INV[Invalida os caches da empresa]
 ```
 
 - **Pergunta pessoal não lê nem grava cache.** A resposta depende do estado atual do sistema de RH, que muda sem aviso.
