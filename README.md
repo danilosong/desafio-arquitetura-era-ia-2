@@ -13,16 +13,16 @@
 
 <p align="center">
   <a href="https://github.com/danilosong/desafio-arquitetura-era-ia-2/actions/workflows/quality-gate.yml"><img src="https://github.com/danilosong/desafio-arquitetura-era-ia-2/actions/workflows/quality-gate.yml/badge.svg?branch=main" alt="Quality gate"></a>
-  <img src="https://img.shields.io/badge/gate-30%2F30%20itens-16a34a?style=flat-square&labelColor=555555" alt="Gate: 30 de 30 itens">
-  <img src="https://img.shields.io/badge/incidentes-6%2F6%20cobertos-16a34a?style=flat-square&labelColor=555555" alt="Incidentes: 6 de 6 cobertos">
-  <img src="https://img.shields.io/badge/OWASP%20LLM-01%2C%2002%2C%2004%2C%2008-7c3aed?style=flat-square&labelColor=555555" alt="OWASP LLM01, LLM02, LLM04, LLM08">
+  <img src="docs/assets/readme/badges/gate.svg" alt="Gate: 30 de 30 itens">
+  <img src="docs/assets/readme/badges/incidentes.svg" alt="Incidentes: 6 de 6 cobertos">
+  <img src="docs/assets/readme/badges/owasp-llm.svg" alt="OWASP LLM01, LLM02, LLM04, LLM08">
   <br>
-  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.12">
-  <img src="https://img.shields.io/badge/FastAPI-0.115-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI 0.115">
-  <img src="https://img.shields.io/badge/PostgreSQL-17%20%2B%20pgvector-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17 com pgvector">
-  <img src="https://img.shields.io/badge/OpenTelemetry-Collector-425CC7?style=flat-square&labelColor=555555&logo=opentelemetry&logoColor=white" alt="OpenTelemetry Collector">
-  <img src="https://img.shields.io/badge/Jaeger-2.16-60D0E4?style=flat-square&logo=jaeger&logoColor=white" alt="Jaeger 2.16">
-  <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=flat-square&labelColor=555555&logo=docker&logoColor=white" alt="Docker Compose v2">
+  <img src="docs/assets/readme/badges/python.svg" alt="Python 3.12">
+  <img src="docs/assets/readme/badges/fastapi.svg" alt="FastAPI 0.115">
+  <img src="docs/assets/readme/badges/postgresql.svg" alt="PostgreSQL 17 com pgvector">
+  <img src="docs/assets/readme/badges/opentelemetry.svg" alt="OpenTelemetry Collector">
+  <img src="docs/assets/readme/badges/jaeger.svg" alt="Jaeger 2.16">
+  <img src="docs/assets/readme/badges/docker-compose.svg" alt="Docker Compose v2">
 </p>
 
 <p align="center">
